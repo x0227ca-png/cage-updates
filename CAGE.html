@@ -169,6 +169,19 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;u
 #cageLoupeCanvas{display:block;max-width:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .cageLoupeCoords{border-radius:7px;padding:3px 8px;background:#10233bdd;border:1px solid #5b809b;color:#deebfa;white-space:nowrap;font-size:10px}
 
+
+/* CAGE v4.8.2: browser-tab-free internal mode switch */
+.cageModeSwitch{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid #3a4c65;border-radius:9px;background:#0e1d31}
+.cageModeSwitch .btn{margin:0;min-height:30px;border:0;background:transparent;color:#c4d5ea;padding:5px 10px}
+.cageModeSwitch .btn.is-active{background:#2f6cb7;color:#fff;box-shadow:0 2px 8px #0004}
+.cageModeSwitch .btn:hover:not(.is-active){background:#293f5c}
+.cageInlinePanel{display:none;position:fixed;inset:var(--cageHeaderBottom,70px) 0 0 0;z-index:500;background:#0d111a}
+.cageInlinePanel iframe{display:block;width:100%;height:100%;border:0;background:#0d111a}
+body.cageXMode .cageInlinePanel{display:block}
+body.cageXMode>.layout{visibility:hidden;pointer-events:none}
+body.cageXMode .toolbar>:not(.cageModeSwitch){display:none!important}
+@media (max-width:700px){.cageModeSwitch .btn{font-size:12px;padding:5px 7px}}
+
 </style>
 </head>
 <body>
@@ -181,10 +194,17 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;u
   <button class="btn icon" id="undoBtn" title="元に戻す Ctrl+Z">↶</button>
   <button class="btn icon" id="redoBtn" title="やり直す Ctrl+Y">↷</button>
   <button class="btn primary" id="exportBtn">↓ PNG出力</button>
-  <a class="btn soft" href="./XIconCompositor.html" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;" title="写真にXユーザーのアイコンを重ねる専用エディター">✕ Xアイコン合成</a>
+  <nav class="cageModeSwitch" role="group" aria-label="CAGEの編集画面を切り替え">
+    <button type="button" id="cageMainModeBtn" class="btn is-active" aria-pressed="true">▦ 通常編集</button>
+    <button type="button" id="cageXModeBtn" class="btn" aria-pressed="false">✕ Xアイコン合成</button>
+  </nav>
   <button class="btn" type="button" id="checkUpdatesBtn" title="GitHubから最新バージョンを確認" aria-haspopup="dialog">↻ 更新を確認</button>
  </div>
 </header>
+<section class="cageInlinePanel" id="cageInlinePanel" aria-label="CAGE Xアイコン合成モード">
+  <iframe id="cageXEmbeddedFrame" title="CAGE Xアイコン合成エディター" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</section>
+
 <div class="layout">
  <aside class="left">
   <div class="sectiontitle">段スク 改行固定グリッド <span class="tag">17種類</span></div>
@@ -345,7 +365,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;u
 <dialog id="cageUpdateDialog" aria-labelledby="cageUpdateHeading">
   <div class="cageUpdateHead"><h2 id="cageUpdateHeading">↻ CAGE アップデート確認</h2><button type="button" id="cageUpdateClose" aria-label="閉じる">×</button></div>
   <div class="cageUpdateBody">
-    <div class="cageUpdateVersions"><div class="cageUpdateVersion"><small>開いているHTML</small><strong>v<span id="cageLocalVersion">4.8.1</span></strong></div><div class="cageUpdateVersion"><small>GitHub公開版</small><strong id="cageRemoteVersion">未確認</strong></div></div>
+    <div class="cageUpdateVersions"><div class="cageUpdateVersion"><small>開いているHTML</small><strong>v<span id="cageLocalVersion">4.8.2</span></strong></div><div class="cageUpdateVersion"><small>GitHub公開版</small><strong id="cageRemoteVersion">未確認</strong></div></div>
     <div id="cageUpdateStatus" role="status" aria-live="polite" data-kind="idle">更新情報を確認できます。</div>
     <div class="cageUpdateNote" id="cageUpdateDetails">更新するには、初回だけWindowsに「CAGE更新リンク」を登録してください。登録後は、この画面の「アップデートする」で起動できます。</div>
     <div class="cageUpdateActions">
@@ -1299,9 +1319,9 @@ $('bgMode').value=bgMode;$('bgColor').value=bgColor;$('bgColorRow').style.displa
 </script>
 <script>
 'use strict';
-/* CAGE v4.8.1: checks GitHub metadata; invokes locally registered updater only after explicit click. */
+/* CAGE v4.8.2: checks GitHub metadata; invokes locally registered updater only after explicit click. */
 (()=>{
- const LOCAL_VERSION='4.8.1';
+ const LOCAL_VERSION='4.8.2';
  const BASE='https://raw.githubusercontent.com/x0227ca-png/cage-updates/main/';
  const API='https://api.github.com/repos/x0227ca-png/cage-updates/contents/update.json?ref=main';
  const $id=id=>document.getElementById(id);
@@ -1367,5 +1387,34 @@ $('bgMode').value=bgMode;$('bgColor').value=bgColor;$('bgColorRow').style.displa
  apply.addEventListener('click',()=>{detail.textContent='ブラウザからWindowsの「CAGE更新リンクを開きますか？」という確認が出たら許可してください。反応がない場合は、初回登録用 CAGE_Register_Update_Link.bat を実行してください。更新完了後はこのタブを再読み込みします。'});
 })();
 </script>
+<script>
+/* Screen switcher keeps the original CAGE editor and image data in memory. */
+(()=>{
+ const main=document.getElementById('cageMainModeBtn');
+ const x=document.getElementById('cageXModeBtn');
+ const iframe=document.getElementById('cageXEmbeddedFrame');
+ const header=document.querySelector('body > header');
+ if(!main||!x||!iframe||!header)return;
+ const syncHeader=()=>document.documentElement.style.setProperty('--cageHeaderBottom',Math.max(0,header.getBoundingClientRect().bottom)+'px');
+ function showX(visible){
+   syncHeader();
+   if(visible&&!iframe.hasAttribute('src'))iframe.setAttribute('src','./XIconCompositor.html');
+   document.body.classList.toggle('cageXMode',visible);
+   main.classList.toggle('is-active',!visible);main.setAttribute('aria-pressed',String(!visible));
+   x.classList.toggle('is-active',visible);x.setAttribute('aria-pressed',String(visible));
+   iframe.tabIndex=visible?0:-1;
+ }
+ main.addEventListener('click',()=>showX(false));
+ x.addEventListener('click',()=>showX(true));
+ window.addEventListener('message',event=>{
+   if(event.source!==iframe.contentWindow||event.origin!==location.origin)return;
+   if(event.data&&event.data.type==='cage:show-main')showX(false);
+ });
+ window.addEventListener('resize',syncHeader);
+ if(window.ResizeObserver)new ResizeObserver(syncHeader).observe(header);
+ syncHeader();
+})();
+</script>
+
 </body>
 </html>
