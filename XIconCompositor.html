@@ -18,7 +18,7 @@
 <body>
 <header>
  <div class="brand">CAGE <span style="color:#72b4ff">/ Xアイコン合成</span><small>人物写真にX（旧Twitter）のアイコンを重ねるローカル画像エディター · 1920 × 1080</small></div>
- <div class="toolbar"><a class="btn" href="./CAGE.html">← CAGEへ戻る</a><button class="btn" id="undoBtn" title="Ctrl+Z">↶ 元に戻す</button><button class="btn" id="redoBtn" title="Ctrl+Y">↷ やり直す</button><button class="btn primary" id="exportBtn">↓ PNG保存</button></div>
+ <div class="toolbar"><a class="btn" id="cageXReturn" href="./CAGE.html">← CAGEへ戻る</a><button class="btn" id="undoBtn" title="Ctrl+Z">↶ 元に戻す</button><button class="btn" id="redoBtn" title="Ctrl+Y">↷ やり直す</button><button class="btn primary" id="exportBtn">↓ PNG保存</button></div>
 </header>
 <main class="layout">
  <aside class="panel">
@@ -119,5 +119,14 @@ $('viewZoom').onchange=resizeStage;window.addEventListener('resize',resizeStage)
 host.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault();});host.addEventListener('drop',e=>{const files=Array.from(e.dataTransfer?.files||[]);if(!files.length)return;e.preventDefault();if(!state.bg){$('bgFile').files=e.dataTransfer.files;$('bgFile').dispatchEvent(new Event('change'));}else{for(const f of files){decodeFile(f).then(img=>insertIcon(img,f.name)).catch(err=>msg(err.message,'error'));}}});
 renderAll();historyButtons();resizeStage();
 })();
+</script>
+<script>
+/* CAGE内部から開かれた場合は親エディターの表示を切り替える。
+   単独で開いた場合は従来どおりCAGE.htmlへ戻る。 */
+document.getElementById('cageXReturn').addEventListener('click',function(ev){
+  if(window.parent===window)return;
+  ev.preventDefault();
+  window.parent.postMessage({type:'cage:show-main'},'*');
+});
 </script>
 </body></html>
