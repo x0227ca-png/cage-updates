@@ -181,6 +181,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;u
   <button class="btn icon" id="undoBtn" title="元に戻す Ctrl+Z">↶</button>
   <button class="btn icon" id="redoBtn" title="やり直す Ctrl+Y">↷</button>
   <button class="btn primary" id="exportBtn">↓ PNG出力</button>
+  <a class="btn soft" href="./XIconCompositor.html" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;" title="写真にXユーザーのアイコンを重ねる専用エディター">✕ Xアイコン合成</a>
   <button class="btn" type="button" id="checkUpdatesBtn" title="GitHubから最新バージョンを確認" aria-haspopup="dialog">↻ 更新を確認</button>
  </div>
 </header>
@@ -344,7 +345,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;u
 <dialog id="cageUpdateDialog" aria-labelledby="cageUpdateHeading">
   <div class="cageUpdateHead"><h2 id="cageUpdateHeading">↻ CAGE アップデート確認</h2><button type="button" id="cageUpdateClose" aria-label="閉じる">×</button></div>
   <div class="cageUpdateBody">
-    <div class="cageUpdateVersions"><div class="cageUpdateVersion"><small>開いているHTML</small><strong>v<span id="cageLocalVersion">4.8.0</span></strong></div><div class="cageUpdateVersion"><small>GitHub公開版</small><strong id="cageRemoteVersion">未確認</strong></div></div>
+    <div class="cageUpdateVersions"><div class="cageUpdateVersion"><small>開いているHTML</small><strong>v<span id="cageLocalVersion">4.8.1</span></strong></div><div class="cageUpdateVersion"><small>GitHub公開版</small><strong id="cageRemoteVersion">未確認</strong></div></div>
     <div id="cageUpdateStatus" role="status" aria-live="polite" data-kind="idle">更新情報を確認できます。</div>
     <div class="cageUpdateNote" id="cageUpdateDetails">更新するには、初回だけWindowsに「CAGE更新リンク」を登録してください。登録後は、この画面の「アップデートする」で起動できます。</div>
     <div class="cageUpdateActions">
@@ -1298,9 +1299,9 @@ $('bgMode').value=bgMode;$('bgColor').value=bgColor;$('bgColorRow').style.displa
 </script>
 <script>
 'use strict';
-/* CAGE v4.8.0: checks GitHub metadata; invokes locally registered updater only after explicit click. */
+/* CAGE v4.8.1: checks GitHub metadata; invokes locally registered updater only after explicit click. */
 (()=>{
- const LOCAL_VERSION='4.8.0';
+ const LOCAL_VERSION='4.8.1';
  const BASE='https://raw.githubusercontent.com/x0227ca-png/cage-updates/main/';
  const API='https://api.github.com/repos/x0227ca-png/cage-updates/contents/update.json?ref=main';
  const $id=id=>document.getElementById(id);
