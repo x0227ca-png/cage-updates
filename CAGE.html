@@ -170,7 +170,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;u
 .cageLoupeCoords{border-radius:7px;padding:3px 8px;background:#10233bdd;border:1px solid #5b809b;color:#deebfa;white-space:nowrap;font-size:10px}
 
 
-/* CAGE v4.8.2: browser-tab-free internal mode switch */
+/* CAGE v4.8.3: browser-tab-free internal mode switch */
 .cageModeSwitch{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid #3a4c65;border-radius:9px;background:#0e1d31}
 .cageModeSwitch .btn{margin:0;min-height:30px;border:0;background:transparent;color:#c4d5ea;padding:5px 10px}
 .cageModeSwitch .btn.is-active{background:#2f6cb7;color:#fff;box-shadow:0 2px 8px #0004}
@@ -365,7 +365,7 @@ body.cageXMode .toolbar>:not(.cageModeSwitch){display:none!important}
 <dialog id="cageUpdateDialog" aria-labelledby="cageUpdateHeading">
   <div class="cageUpdateHead"><h2 id="cageUpdateHeading">↻ CAGE アップデート確認</h2><button type="button" id="cageUpdateClose" aria-label="閉じる">×</button></div>
   <div class="cageUpdateBody">
-    <div class="cageUpdateVersions"><div class="cageUpdateVersion"><small>開いているHTML</small><strong>v<span id="cageLocalVersion">4.8.2</span></strong></div><div class="cageUpdateVersion"><small>GitHub公開版</small><strong id="cageRemoteVersion">未確認</strong></div></div>
+    <div class="cageUpdateVersions"><div class="cageUpdateVersion"><small>開いているHTML</small><strong>v<span id="cageLocalVersion">4.8.3</span></strong></div><div class="cageUpdateVersion"><small>GitHub公開版</small><strong id="cageRemoteVersion">未確認</strong></div></div>
     <div id="cageUpdateStatus" role="status" aria-live="polite" data-kind="idle">更新情報を確認できます。</div>
     <div class="cageUpdateNote" id="cageUpdateDetails">更新するには、初回だけWindowsに「CAGE更新リンク」を登録してください。登録後は、この画面の「アップデートする」で起動できます。</div>
     <div class="cageUpdateActions">
@@ -1319,9 +1319,9 @@ $('bgMode').value=bgMode;$('bgColor').value=bgColor;$('bgColorRow').style.displa
 </script>
 <script>
 'use strict';
-/* CAGE v4.8.2: checks GitHub metadata; invokes locally registered updater only after explicit click. */
+/* CAGE v4.8.3: checks GitHub metadata; invokes locally registered updater only after explicit click. */
 (()=>{
- const LOCAL_VERSION='4.8.2';
+ const LOCAL_VERSION='4.8.3';
  const BASE='https://raw.githubusercontent.com/x0227ca-png/cage-updates/main/';
  const API='https://api.github.com/repos/x0227ca-png/cage-updates/contents/update.json?ref=main';
  const $id=id=>document.getElementById(id);
@@ -1398,7 +1398,7 @@ $('bgMode').value=bgMode;$('bgColor').value=bgColor;$('bgColorRow').style.displa
  const syncHeader=()=>document.documentElement.style.setProperty('--cageHeaderBottom',Math.max(0,header.getBoundingClientRect().bottom)+'px');
  function showX(visible){
    syncHeader();
-   if(visible&&!iframe.hasAttribute('src'))iframe.setAttribute('src','./XIconCompositor.html');
+   if(visible&&!iframe.hasAttribute('src'))iframe.setAttribute('src','./XIconCompositor.html?v=4.8.3');
    document.body.classList.toggle('cageXMode',visible);
    main.classList.toggle('is-active',!visible);main.setAttribute('aria-pressed',String(!visible));
    x.classList.toggle('is-active',visible);x.setAttribute('aria-pressed',String(visible));
